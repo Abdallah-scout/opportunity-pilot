@@ -80,6 +80,18 @@ Output files, all in the `output` folder:
 - `report.md` and `opportunities.csv` hold the same results as text and as a spreadsheet.
 - `drafts/` holds the application drafts, one text file each.
 
+## Dashboard
+
+Prefer clicking to typing? Run:
+
+```
+oppilot dashboard
+```
+
+A page opens in your browser at `http://127.0.0.1:8765/`. It has four steps (Profile, Destination, Search, Applications) and a Schedule step for the daily run. You fill in your details once, press **Search now**, and open each offer from the board to shortlist it, mark it applied, or prepare an application. Nothing is sent for you.
+
+The dashboard runs only on your computer, works offline, and keeps your data in the same `config.yaml`, `private` and `data` places the commands use. Options: `--port 8799` to pick another port, `--no-browser` to skip opening the browser. Details, including how your identity documents are kept, are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
+
 ## Sources
 
 oppilot reads these sources. Each one is an official website or a public job list, and you can switch each one on or off in `config.yaml`:

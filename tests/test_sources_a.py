@@ -15,7 +15,7 @@ import pytest
 from oppilot.http import DomainNotAllowed, Http
 from oppilot.models import KINDS
 from oppilot.sources import arbeitnow, ats, un_careers  # noqa: F401  (import registers the sources)
-from oppilot.sources.ats import clean_text, day, guess_kind
+from oppilot.sources.ats import clean_text, day, employment_tags, guess_kind
 from oppilot.sources.base import REGISTRY
 from oppilot.sources.un_careers import ny_day
 
@@ -354,3 +354,166 @@ def test_arbeitnow_failed_page_is_recorded_not_raised():
     out = list(REGISTRY["arbeitnow"]().fetch(http, {"max_pages": 3}))
     assert out == []
     assert arbeitnow.ERRORS and arbeitnow.ERRORS[0].startswith("page 1")
+
+
+# ---------- working time and contract tags ----------
+# The tags come only from what a feed states. Fixture items are real; the items built inline are copies of a
+# real item with one field changed, so each test shows one rule.
+
+@pytest.mark.parametrize("values, expected", [
+    (("Full-time",), ["full-time"]),
+    (("FullTime",), ["full-time"]),
+    (("full time",), ["full-time"]),
+    (("fulltime_permanent",), ["full-time"]),
+    (("fulltime_fixed_term",), ["full-time", "temporary"]),
+    (("Part time",), ["part-time"]),
+    (("parttime_permanent",), ["part-time"]),
+    (("Vollzeit",), ["full-time"]),
+    (("Teilzeit",), ["part-time"]),
+    (("Intern",), ["internship"]),
+    (("Praktikum",), ["internship"]),
+    (("Contract",), ["contract"]),
+    (("Freelance",), ["contract"]),
+    (("Temporary",), ["temporary"]),
+    (("Befristeter Arbeitsvertrag",), ["temporary"]),
+    # false-positive checks: no tag unless the feed says it
+    (("Permanent",), []),
+    (("Unbefristeter arbeitsvertrag",), []),  # "unbefristet" means permanent, not fixed-term
+    (("Werkstudent",), []),
+    (("working student",), []),
+    (("Internal",), []),                      # "Internal" is not "intern"
+    (("Full-Stack Engineer",), []),           # "full" alone is not full-time
+    (("full-or-part-time",), []),             # names both: no hours tag
+    (("Full-time", "Part time"), []),         # two fields disagree: no hours tag
+    ((None, 7, ""), []),                      # values that are not text are ignored
+])
+def test_employment_tags_read_only_what_the_feed_states(values, expected):
+    assert employment_tags(*values) == expected
+
+
+def test_employment_title_hints_are_limited_to_hours_and_internship():
+    assert employment_tags(title="AI Engineer (Part-time)") == ["part-time"]
+    assert employment_tags(title="Full Time Data Engineer") == ["full-time"]
+    assert employment_tags(title="Summer Internship, Data") == ["internship"]
+    assert employment_tags(title="Contract Manager") == []  # contract is not read from a title
+    assert employment_tags(title="Internal Tools Engineer") == []
+    assert employment_tags(title=None) == [] and employment_tags(title=42) == []  # a title that is not text is skipped
+
+
+def test_greenhouse_hours_come_from_metadata_or_title_never_the_description():
+    base = fixture_json("ats_greenhouse.json")["jobs"][0]  # its description says "full time role": not read
+    items = [
+        {**base, "id": 1, "metadata": [{"name": "Employment Type", "value": "Part time"}]},
+        {**base, "id": 2, "title": "Data Engineer (Part-time)", "metadata": None},
+        {**base, "id": 3, "title": "Data Engineer (Part-time)",
+         "metadata": [{"name": "Employment Type", "value": "Full time"}]},          # the two disagree
+        {**base, "id": 4, "title": "Contract Manager", "metadata": [{"name": "Location Type", "value": "Contract"}]},
+        {**base, "id": 5, "title": "Data Engineer",
+         "metadata": [{"name": "Employment Type", "value": ["Intern", "Temporary"]}]},
+        {**base, "id": 6, "metadata": None},
+    ]
+    out, _ = run_ats({GH: {"jobs": items}}, [board("greenhouse", "figma", "Figma")])
+    tags = {o.source_id.rsplit(":", 1)[1]: o.tags for o in out}
+    assert tags == {
+        "1": ["Business Operations", "part-time"],
+        "2": ["Business Operations", "part-time"],
+        "3": ["Business Operations"],
+        "4": ["Business Operations"],
+        "5": ["Business Operations", "internship", "temporary"],
+        "6": ["Business Operations"],
+    }
+
+
+def test_lever_commitment_becomes_a_tag():
+    base = fixture_json("ats_lever.json")[0]  # commitment "Internship", department "Students"
+    items = [
+        base,
+        {**base, "id": "lever-2", "categories": {**base["categories"], "commitment": "Full-time"}},
+        {**base, "id": "lever-3", "categories": {**base["categories"], "commitment": "Permanent"}},
+    ]
+    out, _ = run_ats({LV: items}, [board("lever", "spotify", "Spotify")])
+    assert [o.tags for o in out] == [["Students", "internship"], ["Students", "full-time"], ["Students"]]
+
+
+def test_ashby_employment_type_becomes_a_tag():
+    base = fixture_json("ats_ashby.json")["jobs"][0]  # employmentType "FullTime", department "Product"
+    kinds = ["FullTime", "PartTime", "Intern", "Contract", "Temporary", "Permanent"]
+    items = [{**base, "id": f"ashby-{i}", "employmentType": kind} for i, kind in enumerate(kinds)]
+    out, _ = run_ats({ASH: {"jobs": items}}, [board("ashby", "linear", "Linear")])
+    assert [o.tags for o in out] == [
+        ["Product", "full-time"], ["Product", "part-time"], ["Product", "internship"],
+        ["Product", "contract"], ["Product", "temporary"], ["Product"],
+    ]
+
+
+def test_workable_type_and_employment_type_become_tags():
+    base = fixture_json("ats_workable.json")["jobs"][0]  # employment_type "Full-time", department "Open Source"
+    items = [
+        base,
+        {**base, "shortcode": "PART1", "employment_type": "Part-time"},
+        {**base, "shortcode": "PART2", "employment_type": "Contract", "type": "part"},
+        {**base, "shortcode": "CONFL", "employment_type": "Full-time", "type": "part"},  # the two disagree
+    ]
+    out, _ = run_ats({WK: {"name": "Hugging Face", "jobs": items}}, [board("workable", "huggingface", "Hugging Face")])
+    assert [o.tags for o in out] == [
+        ["Open Source", "full-time"],
+        ["Open Source", "part-time"],
+        ["Open Source", "part-time", "contract"],
+        ["Open Source"],
+    ]
+
+
+def test_recruitee_employment_type_code_becomes_tags():
+    # codes in the fixture: fulltime_permanent, fulltime_permanent, fulltime_fixed_term
+    offers = fixture_json("ats_recruitee.json")["offers"]
+    out, _ = run_ats({RT: {"offers": offers}}, [board("recruitee", "bunq", "bunq")])
+    assert [o.tags for o in out] == [
+        ["full-time"],
+        ["Support & Operations", "full-time"],
+        ["Support & Operations", "full-time", "temporary"],
+    ]
+    base = offers[0]
+    inline = [{**base, "id": 1, "employment_type_code": "parttime_permanent"},
+              {**base, "id": 2, "employment_type_code": "internship"}]
+    out, _ = run_ats({RT: {"offers": inline}}, [board("recruitee", "bunq", "bunq")])
+    assert [o.tags for o in out] == [["part-time"], ["internship"]]
+
+
+def test_personio_schedule_and_employment_type_become_tags():
+    out, _ = run_ats({PE: fixture_text("ats_personio.xml")}, [board("personio", "personio", "Personio")])
+    # schedules: "full-time", then two "full-or-part-time" (names both, so no hours tag)
+    assert [o.tags for o in out] == [["Go to Market", "full-time"], ["Go to Market"], ["Go to Market"]]
+    xml = (
+        "<workzag-jobs>"
+        "<position><id>7</id><office>Berlin</office><department>Sales</department><name>Sales Assistant</name>"
+        "<employmentType>temporary</employmentType><schedule>part-time</schedule>"
+        "<createdAt>2026-12-03T10:48:56+00:00</createdAt><applyUrl>https://personio.jobs.personio.de/job/7</applyUrl>"
+        "</position>"
+        "<position><id>8</id><office>Berlin</office><department>Sales</department><name>Sales Intern</name>"
+        "<employmentType>intern</employmentType><schedule>full-or-part-time</schedule>"
+        "<createdAt>2026-12-03T10:48:56+00:00</createdAt><applyUrl>https://personio.jobs.personio.de/job/8</applyUrl>"
+        "</position>"
+        "</workzag-jobs>"
+    )
+    out, _ = run_ats({PE: xml}, [board("personio", "personio", "Personio")])
+    assert [o.tags for o in out] == [["Sales", "part-time", "temporary"], ["Sales", "internship"]]
+
+
+def test_arbeitnow_job_types_keep_raw_tags_and_add_no_tag_when_silent():
+    raw = fixture_json("arbeitnow.json")["data"]
+    http = FakeHttp({AB1: {"data": raw, "links": {"next": None}}})
+    out = list(REGISTRY["arbeitnow"]().fetch(http, {"max_pages": 1}))
+    assert out[1].tags == ["Process Engineering", "Unbefristeter arbeitsvertrag", "berufserfahren"]
+    assert out[2].tags == ["Business Development", "Werkstudent", "working student", "hilfstätigkeit / student"]
+
+
+def test_arbeitnow_job_types_add_one_normalised_tag_per_kind():
+    item = {"slug": "x-2", "title": "Data Intern", "url": "https://www.arbeitnow.com/jobs/x-2", "company_name": "X",
+            "location": "Paris, France", "remote": False, "created_at": 1796741127, "tags": [],
+            "job_types": ["Vollzeit", "Praktikum", "Befristeter Arbeitsvertrag"], "description": "<p>Hi</p>"}
+    both = {**item, "slug": "x-3", "job_types": ["Teilzeit", "Vollzeit"]}  # names both hours: none added
+    http = FakeHttp({AB1: {"data": [item, both], "links": {"next": None}}})
+    out = list(REGISTRY["arbeitnow"]().fetch(http, {"max_pages": 1}))
+    assert out[0].tags == ["Vollzeit", "Praktikum", "Befristeter Arbeitsvertrag",
+                           "full-time", "internship", "temporary"]
+    assert out[1].tags == ["Teilzeit", "Vollzeit"]  # both hours named: no normalised hours tag

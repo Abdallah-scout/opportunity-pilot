@@ -17,6 +17,8 @@
 #
 #  Privacy: config.yaml, the private/ folder and the data/ folder stay on your computer.
 #  Git ignores them, so they are not uploaded when you share the project.
+#  Passport and national ID (CIN) numbers are never stored in config.yaml. The dashboard keeps
+#  them in private/identity.yaml instead, which git ignores too.
 #
 # =====================================================================================
 
@@ -71,6 +73,13 @@ profile:
   # When you can start working, for example "from February 2027".
   availability: "from 2028-01"
 
+  # Optional: your grade point average, as on your transcript (for example "3.6").
+  # oppilot does not use it when it ranks offers. Leave "" if you prefer not to write it.
+  gpa: ""
+
+  # Optional: the top mark of your GPA scale (for example "4.0" or "20"). Leave "" if you do not use it.
+  gpa_scale: ""
+
   # Optional links. Write "" if you do not have one.
   github: ""
   linkedin: ""
@@ -100,6 +109,17 @@ search:
     - "masters"
     - "phd"
     - "scholarship"
+
+  # The kind of offer you are mainly looking for. An offer of this kind gets extra points, on top of
+  # the kinds above. Choose one: pfe, internship, masters or job. Write "" for no extra points.
+  # goal: "internship"
+
+  # The working time you accept: "full-time", "part-time" or both. An offer that states only the other
+  # working time is blocked. An offer that does not say is never blocked. An empty list means any.
+  # employment: []
+  # To accept only full-time offers, use these two lines instead of the one above:
+  # employment:
+  #   - "full-time"
 
   keywords:
     # Words that describe the work you want. An offer that mentions one gets points.

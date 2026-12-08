@@ -2,7 +2,8 @@
 
 Defaults from conftest: profile nationality Moroccan, languages English and French, search kinds internship and pfe,
 include keywords data and python, exclude senior/manager/lead/head of, locations Morocco and Remote, max 1 year.
-A default make_opp() is a Rabat data internship and scores 65 (title keyword 15, kind 20, location 15, entry 15).
+A default make_opp() is a Rabat data internship and scores 65 (title keyword 15, kind 20, location 15, entry 15),
+plus 10 for the default goal "internship" (GOAL_POINTS), so 75 with the config defaults.
 """
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ import datetime as dt
 import pytest
 
 from oppilot import scoring
-from oppilot.scoring import BLOCKED_CAP, score
+from oppilot.scoring import BLOCKED_CAP, GOAL_POINTS, score
 
 TODAY = dt.date(2026, 12, 8)
 
@@ -33,11 +34,12 @@ def reasons_of(make_opp, cfg, **fields) -> list[str]:
 # ---- points -----------------------------------------------------------------------------------------
 def test_default_offer_scores_the_sum_of_its_points(make_opp, cfg):
     res = score(make_opp(), cfg)
-    assert res.score == 65
+    assert res.score == 65 + GOAL_POINTS  # the default goal is internship, which this offer is
     assert res.blockers == []
     assert res.reasons == [
         "Title keywords: data",
         "Kind: internship",
+        "Goal: internship",
         "Location: Morocco",
         'Entry-level wording in title: "Internship"',
     ]
@@ -58,10 +60,10 @@ def test_keyword_matches_case_insensitively_and_across_spaces(make_opp, cfg):
 
 
 def test_title_keyword_points_are_capped(make_cfg, make_opp):
-    cfg = make_cfg({"search": {"keywords": {"include": ["data", "python", "sql", "ml", "ai"]}}})
+    cfg = make_cfg({"search": {"goal": "internship", "keywords": {"include": ["data", "python", "sql", "ml", "ai"]}}})
     res = score(make_opp(title="Data Python AI ML SQL Internship"), cfg)
     assert "Title keywords: data, python, sql, ml, ai" in res.reasons
-    assert res.score == 40 + 20 + 15 + 15  # keyword cap 40, kind, location, entry
+    assert res.score == 40 + 20 + GOAL_POINTS + 15 + 15  # keyword cap 40, kind, goal, location, entry
 
 
 def test_no_keywords_configured_means_no_keyword_points(make_cfg, make_opp):
@@ -428,7 +430,8 @@ def test_blocked_offers_are_capped_at_the_blocked_cap(make_opp, cfg):
 def test_the_same_offer_without_blockers_keeps_its_full_score(make_opp, cfg):
     res = score(make_opp(title="Data Python Internship", description=""), cfg)
     assert res.blockers == []
-    assert res.score == 30 + 20 + 15 + 15  # two title keywords (30), kind (20), location (15), entry (15)
+    # two title keywords (30), kind (20), goal (10), location (15), entry (15)
+    assert res.score == 30 + 20 + GOAL_POINTS + 15 + 15
 
 
 def test_all_blockers_are_listed(make_opp, cfg):
@@ -448,3 +451,106 @@ def test_blocked_offer_still_reports_its_positive_reasons(make_opp, cfg):
     res = score(make_opp(description="Saudi nationals only."), cfg)
     assert res.reasons  # kind, location and title keyword still explain the points
     assert res.score == BLOCKED_CAP
+
+
+# ---- goal boost (search.goal) -----------------------------------------------------------------------
+def test_goal_adds_points_only_to_offers_of_that_kind(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"goal": "pfe", "kinds": ["internship", "pfe"]}})
+    pfe = score(make_opp(kind="pfe"), cfg)
+    internship = score(make_opp(kind="internship"), cfg)
+    assert "Goal: pfe" in pfe.reasons
+    assert not any(r.startswith("Goal") for r in internship.reasons)
+    assert pfe.score - internship.score == GOAL_POINTS
+
+
+def test_goal_does_not_change_the_kinds_searched(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"goal": "masters", "kinds": ["internship", "pfe"]}})
+    assert cfg["search"]["kinds"] == ["internship", "pfe"]
+    res = score(make_opp(kind="masters"), cfg)
+    assert "Goal: masters" in res.reasons
+    assert not any(r.startswith("Kind:") for r in res.reasons)  # masters is not in kinds, so no kind points
+
+
+def test_goal_is_read_without_regard_to_case(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"goal": "Internship"}})
+    assert "Goal: internship" in score(make_opp(kind="internship"), cfg).reasons
+
+
+@pytest.mark.parametrize("goal", ["", None, "   ", "graduate", "phd"])
+def test_empty_or_unlisted_goal_gives_no_boost(make_opp, make_cfg, goal):
+    """False-positive check: only pfe, internship, masters and job are goals; "graduate" is a kind, not a goal."""
+    cfg = make_cfg({"search": {"goal": goal}})
+    for kind in ("internship", "pfe", "masters", "job", "graduate", "phd"):
+        assert not any(r.startswith("Goal") for r in score(make_opp(kind=kind), cfg).reasons)
+
+
+def test_goal_job_does_not_boost_graduate_offers(make_opp, make_cfg):
+    """False-positive check: a graduate offer is not a job offer for the goal, the kind must match exactly."""
+    cfg = make_cfg({"search": {"goal": "job", "kinds": ["graduate", "job"]}})
+    assert not any(r.startswith("Goal") for r in score(make_opp(kind="graduate"), cfg).reasons)
+    assert "Goal: job" in score(make_opp(kind="job"), cfg).reasons
+
+
+def test_goal_boost_never_adds_a_blocker(make_opp, cfg):
+    assert blockers_of(make_opp, cfg, kind="internship") == []
+
+
+def test_grade_point_average_is_not_used_in_scoring(make_opp, make_cfg):
+    plain = score(make_opp(), make_cfg()).score
+    with_gpa = score(make_opp(), make_cfg({"profile": {"gpa": "3.9", "gpa_scale": "4.0"}})).score
+    assert with_gpa == plain
+
+
+# ---- working time (search.employment) ---------------------------------------------------------------
+def test_offer_tagged_with_the_other_working_time_is_blocked(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"employment": ["full-time"]}})
+    res = score(make_opp(tags=["part-time"]), cfg)
+    assert res.blockers == ["Offer is part-time, you asked for full-time"]
+    assert res.score <= BLOCKED_CAP
+
+
+def test_reverse_working_time_mismatch_is_blocked(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"employment": ["part-time"]}})
+    assert blockers_of(make_opp, cfg, tags=["full-time"]) == ["Offer is full-time, you asked for part-time"]
+
+
+@pytest.mark.parametrize("employment", [["full-time"], "full-time", ["Full time"], ["fulltime"], ["Full_Time"]])
+def test_employment_setting_is_read_loosely(make_opp, make_cfg, employment):
+    cfg = make_cfg({"search": {"employment": employment}})
+    assert blockers_of(make_opp, cfg, tags=["part-time"]) == ["Offer is part-time, you asked for full-time"]
+
+
+@pytest.mark.parametrize("tags", [
+    ["full-time"],                # the working time the user asked for
+    ["internship"],              # a contract type, not a working time: not blocked here
+    ["full-time", "part-time"],  # the offer is open to both
+    ["Part-time Support"],       # false-positive check: only the exact tag counts, not a department name
+    [],                          # untagged offers are never blocked for their working time
+])
+def test_offers_that_match_or_say_nothing_about_working_time_are_not_blocked(make_opp, make_cfg, tags):
+    cfg = make_cfg({"search": {"employment": ["full-time"]}})
+    assert blockers_of(make_opp, cfg, tags=tags) == []
+
+
+def test_empty_employment_list_accepts_any_working_time(make_opp, cfg):
+    assert blockers_of(make_opp, cfg, tags=["part-time"]) == []
+
+
+def test_accepting_both_working_times_blocks_nothing(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"employment": ["full-time", "part-time"]}})
+    assert blockers_of(make_opp, cfg, tags=["part-time"]) == []
+
+
+def test_unknown_employment_word_does_not_restrict_anything(make_opp, make_cfg):
+    """False-positive check: "freelance" is not one of the two working times, so it leaves every offer open."""
+    cfg = make_cfg({"search": {"employment": ["freelance"]}})
+    assert blockers_of(make_opp, cfg, tags=["part-time"]) == []
+
+
+def test_working_time_blocker_is_listed_with_the_other_blockers(make_opp, make_cfg):
+    cfg = make_cfg({"search": {"employment": ["full-time"]}})
+    res = score(make_opp(title="Senior Data Internship", tags=["part-time"]), cfg)
+    assert [b.split(",")[0] for b in res.blockers] == [
+        'Title has an excluded word: "Senior".',
+        "Offer is part-time",
+    ]

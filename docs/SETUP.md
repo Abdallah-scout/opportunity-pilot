@@ -211,6 +211,7 @@ On Linux computers without a user systemd session, oppilot prints a `cron` line 
 ## 10. Optional extras
 
 - Gmail drafts: follow [GMAIL.md](GMAIL.md).
+- Web dashboard (fill in your details and track offers in a browser page): see [DASHBOARD.md](DASHBOARD.md).
 - Free local AI for better drafts: see the "Optional: free local AI" section of the README.
 
 ## Troubleshooting

@@ -37,6 +37,8 @@ def main(argv=None) -> int:
         except ConfigError as e:
             print(f"error: {e}", file=sys.stderr)
             return 2
+        from .goals import apply_goal
+        apply_goal(cfg)  # a chosen goal (pfe, internship, masters, job) decides search.kinds
     return int(mod.run(args, cfg) or 0)
 
 

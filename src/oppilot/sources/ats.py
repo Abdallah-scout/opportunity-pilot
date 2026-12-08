@@ -5,7 +5,9 @@ One request per board. SmartRecruiters is not supported: api.smartrecruiters.com
 says "User-agent: *" / "Disallow: /", so such boards are reported in ERRORS and never contacted.
 A board that fails, or a bad config entry, is skipped and described in ERRORS. One bad job is skipped.
 `remote` is True only when the board says the job is remote, otherwise None.
-This module also holds the HTML, date and country helpers that arbeitnow.py and un_careers.py reuse.
+Working time and contract type become tags (full-time, part-time, internship, contract, temporary) only where
+the feed states them; see employment_tags.
+This module also holds the HTML, date, country and employment helpers that arbeitnow.py and un_careers.py reuse.
 """
 from __future__ import annotations
 
@@ -41,6 +43,17 @@ COUNTRIES = {
     "US": "United States", "ZA": "South Africa",
 }
 COUNTRY_NAMES = set(COUNTRIES.values())
+# Working time and contract type. Feed wording is normalised first: "-", "_" and "/" become spaces.
+EMPLOYMENT_TAGS = ("full-time", "part-time", "internship", "contract", "temporary")
+EMPLOYMENT_FIELD = re.compile(r"employment|commitment|job\s*type|position\s*type|schedule", re.I)
+_SEP = re.compile(r"[\s_/-]+")
+_FULL_TIME = re.compile(r"^full$|\bfull ?time\b|\bvollzeit\b")
+_PART_TIME = re.compile(r"^part$|\bpart ?time\b|\bteilzeit\b")
+_BOTH_TIMES = re.compile(r"\bfull\b\s*(?:or|and|&|,)\s*(?:\w+\s+)?\bpart\b"
+                         r"|\bpart\b\s*(?:or|and|&|,)\s*(?:\w+\s+)?\bfull\b")
+_INTERN_TAG = re.compile(r"\bintern(?:s|ship|ships)?\b|\bpraktikum\b|\bpraktikant\w*")
+_CONTRACT_TAG = re.compile(r"\bcontracts?\b|\bfreelanc\w*")
+_TEMPORARY_TAG = re.compile(r"\btemporary\b|\btemp\b|\bfixed term\b|\bbefristet\w*")
 
 
 def clean_text(markup) -> str:
@@ -86,14 +99,59 @@ def country_from_text(text: str | None) -> str:
     return ""
 
 
-def _opp(board: dict, job_id, title, url, dept: str = "", **kw) -> Opportunity:
+def _hours_tag(n: str) -> str | None:
+    """full-time or part-time from normalised text; None when it names neither or names both."""
+    full, part = bool(_FULL_TIME.search(n)), bool(_PART_TIME.search(n))
+    if (full and part) or _BOTH_TIMES.search(n):
+        return None  # "full-or-part-time": the feed does not say which one
+    return "full-time" if full else ("part-time" if part else None)
+
+
+def _tags_of(text: str) -> set[str]:
+    n = _SEP.sub(" ", text.lower()).strip()
+    found = set()
+    hours = _hours_tag(n)
+    if hours:
+        found.add(hours)
+    if _INTERN_TAG.search(n):
+        found.add("internship")
+    if _CONTRACT_TAG.search(n):
+        found.add("contract")
+    if _TEMPORARY_TAG.search(n):
+        found.add("temporary")
+    return found
+
+
+def employment_tags(*values, title: str | None = None) -> list[str]:
+    """Tags for the working time and contract type that a feed states, in EMPLOYMENT_TAGS order.
+
+    Each value is one feed field (non-strings are ignored), e.g. "Full-time", "FullTime", "fulltime_fixed_term",
+    "Part time", "Vollzeit", "Intern", "Praktikum", "Contract", "Freelance", "Temporary", "Befristeter Arbeitsvertrag".
+    At most one of full-time and part-time comes out: a value that names both ("full-or-part-time") or two
+    fields that disagree give no hours tag. "Permanent", "Unbefristeter Arbeitsvertrag", "Werkstudent" and
+    unknown wording give no tag. `title` is a job title: only its full-time, part-time and internship words count.
+    """
+    found: set[str] = set()
+    for value in values:
+        if isinstance(value, str):
+            found |= _tags_of(value)
+    if isinstance(title, str) and title:
+        found |= {t for t in _tags_of(title) if t in ("full-time", "part-time", "internship")}
+    if {"full-time", "part-time"} <= found:
+        found -= {"full-time", "part-time"}
+    return [t for t in EMPLOYMENT_TAGS if t in found]
+
+
+def _opp(board: dict, job_id, title, url, dept: str = "", employment=(), **kw) -> Opportunity:
     if not job_id or not title or not url:
         raise ValueError("job without id, title or url")
     title = str(title).strip()
+    tags = [dept] if dept else []
+    tags += [t for t in employment if t not in tags]
     return Opportunity(
         source="ats", source_id=f"{board['ats']}:{board['slug']}:{job_id}", title=title,
         org=board["company"], url=str(url), kind=guess_kind(title),
-        tags=[dept] if dept else [], **kw,
+        tags=tags, **kw,
     )
 
 
@@ -112,11 +170,23 @@ def _greenhouse(http, board: dict) -> list[Opportunity]:
     return _each(board, _greenhouse_job, data["jobs"])
 
 
+def _greenhouse_metadata(j: dict) -> list[str]:
+    """Text values of the Greenhouse custom fields whose name says employment, commitment or schedule."""
+    out: list[str] = []
+    for item in j.get("metadata") or []:
+        if not isinstance(item, dict) or not EMPLOYMENT_FIELD.search(str(item.get("name") or "")):
+            continue
+        value = item.get("value")
+        out += [v for v in (value if isinstance(value, list) else [value]) if isinstance(v, str)]
+    return out
+
+
 def _greenhouse_job(board: dict, j: dict) -> Opportunity:
     loc = (j.get("location") or {}).get("name") or ""
     depts = j.get("departments") or [{}]
     return _opp(
         board, j.get("id"), j["title"], j["absolute_url"], dept=(depts[0] or {}).get("name") or "",
+        employment=employment_tags(*_greenhouse_metadata(j), title=j["title"]),
         location=loc, country=country_from_text(loc), remote=True if "remote" in loc.lower() else None,
         description=clean_text(html.unescape(j.get("content") or "")),  # Greenhouse sends escaped HTML
         posted=day(j.get("first_published")), deadline=day(j.get("application_deadline")),
@@ -134,6 +204,7 @@ def _lever_job(board: dict, p: dict) -> Opportunity:
     loc = cats.get("location") or ", ".join(cats.get("allLocations") or [])
     return _opp(
         board, p.get("id"), p["text"], p["hostedUrl"], dept=cats.get("department") or "",
+        employment=employment_tags(cats.get("commitment")),
         location=loc, country=COUNTRIES.get(str(p.get("country") or "").upper(), ""),
         remote=True if str(p.get("workplaceType") or "").lower() == "remote" else None,
         description=clean_text("\n".join(x for x in parts if x)),
@@ -154,6 +225,7 @@ def _ashby_job(board: dict, j: dict) -> Opportunity:
     remote = j.get("isRemote") is True or str(j.get("workplaceType") or "").lower() == "remote"
     return _opp(
         board, j.get("id"), j["title"], j["jobUrl"], dept=j.get("department") or "",
+        employment=employment_tags(j.get("employmentType")),
         location=loc, country=known_country(addr.get("addressCountry")) or country_from_text(loc),
         remote=True if remote else None, description=clean_text(j.get("descriptionHtml")),
         posted=day(j.get("publishedAt")),
@@ -169,6 +241,7 @@ def _workable_job(board: dict, j: dict) -> Opportunity:
     loc = ", ".join(x for x in [j.get("city"), j.get("state"), j.get("country")] if x)
     return _opp(
         board, j.get("shortcode"), j["title"], j["url"], dept=j.get("department") or "",
+        employment=employment_tags(j.get("employment_type"), j.get("type")),
         location=loc, country=known_country(j.get("country")) or country_from_text(loc),
         remote=True if j.get("telecommuting") in (True, "True", "true") else None,
         description=clean_text(j.get("description")),
@@ -186,6 +259,7 @@ def _recruitee_job(board: dict, o: dict) -> Opportunity:
     desc = "\n".join(x for x in [o.get("description"), o.get("requirements")] if x)
     return _opp(
         board, o.get("id"), o["title"], o["careers_url"], dept=o.get("department") or "",
+        employment=employment_tags(o.get("employment_type_code")),
         location=loc,
         country=known_country(o.get("country")) or COUNTRIES.get(str(o.get("country_code") or "").upper(), ""),
         remote=True if o.get("remote") is True else None, description=clean_text(desc),
@@ -211,7 +285,8 @@ def _personio_job(board: dict, p: ET.Element) -> Opportunity:
     job_id = text("id")
     return _opp(
         board, job_id, text("name"), text("applyUrl") or f"https://{board['slug']}.jobs.personio.de/job/{job_id}",
-        dept=text("department"), location=loc, remote=True if "remote" in loc.lower() else None,
+        dept=text("department"), employment=employment_tags(text("schedule"), text("employmentType")),
+        location=loc, remote=True if "remote" in loc.lower() else None,
         description=clean_text(desc), posted=day(text("createdAt")),
     )
 

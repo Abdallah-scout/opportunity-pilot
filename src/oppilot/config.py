@@ -17,6 +17,8 @@ DEFAULTS: dict = {
     },
     "search": {
         "kinds": ["internship", "pfe", "graduate", "job"],
+        "goal": "",            # pfe | internship | masters | job: extra points for that kind (scoring.py)
+        "employment": [],                # [] = any working time; or "full-time" and/or "part-time"
         "keywords": {"include": [], "exclude": ["senior", "lead", "principal", "staff", "head of", "director", "manager"]},
         "locations": [],
         "max_years_experience": 1,

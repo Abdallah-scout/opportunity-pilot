@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 from oppilot import cli
 from oppilot.config import DEFAULTS, deep_merge, load
 from oppilot.sources import all_sources
@@ -92,6 +94,38 @@ def test_example_config_has_no_user_ids_and_no_smartrecruiters():
     cfg = load(path=str(EXAMPLE))
     assert cfg["sources"]["aiesec"]["opportunity_ids"] == []
     assert all(b["ats"] != "smartrecruiters" for b in cfg["sources"]["ats"]["boards"])
+
+
+def test_goal_and_employment_defaults():
+    assert DEFAULTS["search"]["goal"] == ""  # no goal until the user picks one
+    assert DEFAULTS["search"]["employment"] == []  # empty list: any working time
+    assert load(data={})["search"]["employment"] == []
+
+
+def test_example_config_goal_employment_and_gpa_keys():
+    cfg = load(path=str(EXAMPLE))
+    assert cfg["search"]["goal"] == ""
+    assert cfg["search"]["employment"] == []
+    assert cfg["profile"]["gpa"] == "" and cfg["profile"]["gpa_scale"] == ""
+
+
+def test_example_config_documents_goal_and_employment_as_commented_keys():
+    lines = EXAMPLE.read_text(encoding="utf-8").splitlines()
+    goal = lines.index('  # goal: "internship"')
+    assert "  # employment: []" in lines
+    alt = lines.index("  # employment:")
+    assert lines[alt + 1] == '  #   - "full-time"'
+    # uncommenting these lines gives valid settings: the goal, and the full-time-only alternative
+    snippet = [lines[goal], lines[alt], lines[alt + 1]]
+    uncommented = [line.replace("# ", "", 1) for line in snippet]
+    assert yaml.safe_load("search:\n" + "\n".join(uncommented)) == {
+        "search": {"goal": "internship", "employment": ["full-time"]}}
+
+
+def test_example_config_says_passport_and_cin_are_not_stored_in_config():
+    text = EXAMPLE.read_text(encoding="utf-8")
+    assert "Passport and national ID (CIN) numbers are never stored in config.yaml" in text
+    assert "private/identity.yaml" in text
 
 
 def test_init_copies_the_repo_example_byte_for_byte(tmp_path, monkeypatch, capsys):

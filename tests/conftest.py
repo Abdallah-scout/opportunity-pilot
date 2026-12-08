@@ -137,7 +137,8 @@ def make_cfg(tmp_path):
 
 @pytest.fixture
 def cfg(make_cfg) -> dict:
-    return make_cfg()
+    # scoring tests assume an internship seeker, so the goal boost applies
+    return make_cfg({"search": {"goal": "internship"}})
 
 
 @pytest.fixture

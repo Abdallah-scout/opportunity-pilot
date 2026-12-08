@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="oppilot-token" content="__OPPILOT_TOKEN__">
+<title>Opportunity Pilot</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+
+  <aside class="rail">
+    <p class="brand">Opportunity Pilot</p>
+    <nav aria-label="Steps">
+      <ol class="steps">
+        <li><a class="step" href="#profile" data-page="profile"><span class="step-num">1</span><span class="step-text"><span class="step-name">Profile</span><span class="step-state" id="state-profile">Not started</span></span></a></li>
+        <li><a class="step" href="#goals" data-page="goals"><span class="step-num">2</span><span class="step-text"><span class="step-name">Destination</span><span class="step-state" id="state-goals">Not set yet</span></span></a></li>
+        <li><a class="step" href="#find" data-page="find"><span class="step-num">3</span><span class="step-text"><span class="step-name">Search</span><span class="step-state" id="state-find">Not searched yet</span></span></a></li>
+        <li><a class="step" href="#applications" data-page="applications"><span class="step-num">4</span><span class="step-text"><span class="step-name">Applications</span><span class="step-state" id="state-applications">Nothing yet</span></span></a></li>
+      </ol>
+    </nav>
+    <nav class="rail-foot" aria-label="Daily run">
+      <a class="step" href="#schedule" data-page="schedule"><span class="step-text"><span class="step-name">Schedule</span><span class="step-state" id="state-schedule">Not installed</span></span></a>
+    </nav>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <p id="global-msg" class="msg error" role="alert" hidden></p>
+
+    <!-- 1. Profile -->
+    <section id="page-profile" class="page" aria-labelledby="h-profile">
+      <header>
+        <h1 id="h-profile">Profile</h1>
+        <p class="lede">The details that go into your applications. Write only what is true.</p>
+      </header>
+
+      <form id="profile-form" novalidate>
+        <fieldset class="group">
+          <legend>About you</legend>
+          <div class="grid-2">
+            <div class="field"><label for="f-name">Full name</label><input id="f-name" type="text" autocomplete="name"></div>
+            <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="f-phone">Phone</label><input id="f-phone" type="tel" autocomplete="tel"><p class="hint">Start with the country code, for example +000 00 000 000.</p></div>
+            <div class="field"><label for="f-school">School</label><input id="f-school" type="text" autocomplete="organization"></div>
+            <div class="field"><label for="f-degree">Degree or field</label><input id="f-degree" type="text"></div>
+            <div class="field"><label for="f-graduation">Graduation month</label><input id="f-graduation" type="month"></div>
+            <div class="field"><label for="f-nationality">Nationality</label><input id="f-nationality" type="text"><p class="hint">Used only to spot offers that ask for a nationality. Leave empty if you prefer.</p></div>
+            <div class="field"><label for="f-availability">Available from</label><input id="f-availability" type="text"><p class="hint">For example, from 2028-01.</p></div>
+            <div class="field"><label for="f-github">GitHub</label><input id="f-github" type="text" inputmode="url"></div>
+            <div class="field"><label for="f-linkedin">LinkedIn</label><input id="f-linkedin" type="text" inputmode="url"></div>
+          </div>
+          <div class="field">
+            <label for="f-summary">Short summary</label>
+            <textarea id="f-summary" rows="4" maxlength="600"></textarea>
+            <p class="hint">Two or three sentences in your own words.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Languages</legend>
+          <div id="lang-rows"></div>
+          <button type="button" class="btn" id="lang-add">Add language</button>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Skills</legend>
+          <p class="hint">Tools and methods you really use. Press Enter after each one.</p>
+          <ul class="chips" id="skills-chips"></ul>
+          <div class="chip-add">
+            <div class="field"><label for="skills-input">Add a skill</label><input id="skills-input" type="text" autocomplete="off"></div>
+            <button type="button" class="btn" id="skills-add">Add skill</button>
+          </div>
+          <p class="msg error" id="skills-msg" role="status" hidden></p>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Grades (optional)</legend>
+          <div class="grid-2">
+            <div class="field"><label for="f-gpa">Grade point average</label><input id="f-gpa" type="text" inputmode="decimal"><p class="hint">For example 16.2, 3.4 or 4.1.</p></div>
+            <div class="field"><label for="f-gpa-scale">Top grade of that scale</label><input id="f-gpa-scale" type="text" inputmode="decimal"><p class="hint">For example 20, 4 or 5.</p></div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="profile-save">Save profile</button>
+        </div>
+        <p class="msg error" id="profile-msg" role="status" hidden></p>
+      </form>
+
+      <section class="group" aria-labelledby="h-cv">
+        <h2 id="h-cv">CV</h2>
+        <p id="cv-status" class="hint"></p>
+        <div class="field">
+          <label for="cv-file">Choose a PDF, up to 5 MB</label>
+          <input id="cv-file" type="file" accept="application/pdf">
+        </div>
+        <div class="actions"><button type="button" class="btn" id="cv-upload">Upload CV</button></div>
+        <p class="msg error" id="cv-msg" role="status" hidden></p>
+      </section>
+
+      <section class="group" aria-labelledby="h-identity">
+        <h2 id="h-identity">Identity documents (optional)</h2>
+        <p class="hint" id="id-note">Stored only on this computer, in private/identity.yaml. Used only when you copy it into an application form yourself.</p>
+        <form id="identity-form" novalidate>
+          <div class="identity-row">
+            <p class="identity-head"><span class="identity-label">Passport number</span> <span class="masked" id="id-masked-passport_number">Not saved yet</span></p>
+            <div class="copy-row">
+              <div class="field"><label for="id-input-passport_number">New value</label><input id="id-input-passport_number" type="text" autocomplete="off" spellcheck="false"></div>
+              <button type="button" class="btn" id="id-copy-passport_number" disabled>Copy</button>
+            </div>
+            <label class="check"><input type="checkbox" id="id-clear-passport_number"> Remove the saved value</label>
+          </div>
+          <div class="identity-row">
+            <p class="identity-head"><span class="identity-label">Passport expiry date</span> <span class="masked" id="id-masked-passport_expiry">Not saved yet</span></p>
+            <div class="copy-row">
+              <div class="field"><label for="id-input-passport_expiry">New value</label><input id="id-input-passport_expiry" type="date"></div>
+              <button type="button" class="btn" id="id-copy-passport_expiry" disabled>Copy</button>
+            </div>
+            <label class="check"><input type="checkbox" id="id-clear-passport_expiry"> Remove the saved value</label>
+          </div>
+          <div class="identity-row">
+            <p class="identity-head"><span class="identity-label">CIN (national ID number)</span> <span class="masked" id="id-masked-cin">Not saved yet</span></p>
+            <div class="copy-row">
+              <div class="field"><label for="id-input-cin">New value</label><input id="id-input-cin" type="text" autocomplete="off" spellcheck="false"></div>
+              <button type="button" class="btn" id="id-copy-cin" disabled>Copy</button>
+            </div>
+            <label class="check"><input type="checkbox" id="id-clear-cin"> Remove the saved value</label>
+          </div>
+          <div class="actions"><button type="submit" class="btn btn-primary" id="id-save">Save identity documents</button></div>
+          <p class="msg error" id="id-msg" role="status" hidden></p>
+        </form>
+      </section>
+    </section>
+
+    <!-- 2. Destination -->
+    <section id="page-goals" class="page" aria-labelledby="h-goals" hidden>
+      <header>
+        <h1 id="h-goals">Destination</h1>
+        <p class="lede">Where you want to go, and the kind of opportunity you are after.</p>
+      </header>
+
+      <form id="goals-form" novalidate>
+        <fieldset class="group">
+          <legend>What are you looking for?</legend>
+          <div class="radio-list">
+            <label class="radio"><input type="radio" name="goal" value="pfe"> <span>End-of-studies project (PFE)</span></label>
+            <label class="radio"><input type="radio" name="goal" value="internship"> <span>Internship</span></label>
+            <label class="radio"><input type="radio" name="goal" value="masters"> <span>Master's or PhD</span></label>
+            <label class="radio"><input type="radio" name="goal" value="job"> <span>Job</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="group" id="employment-group" hidden>
+          <legend>Work pattern</legend>
+          <label class="check"><input type="checkbox" name="employment" value="full-time"> Full-time</label>
+          <label class="check"><input type="checkbox" name="employment" value="part-time"> Part-time</label>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Places you would accept</legend>
+          <ul class="chips" id="loc-chips"></ul>
+          <div class="chip-add">
+            <div class="field"><label for="loc-input">Add a place</label><input id="loc-input" type="text" autocomplete="off"></div>
+            <button type="button" class="btn" id="loc-add">Add place</button>
+          </div>
+          <p class="msg error" id="loc-msg" role="status" hidden></p>
+          <p class="hint">Suggestions</p>
+          <ul class="suggest" id="loc-suggest"></ul>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Keywords</legend>
+          <div class="field">
+            <p class="hint">Words that describe the work you want. Press Enter after each one.</p>
+            <label for="kw-include-input">Words to look for</label>
+            <ul class="chips" id="kw-include-chips"></ul>
+            <div class="chip-add">
+              <input id="kw-include-input" type="text" autocomplete="off">
+              <button type="button" class="btn" id="kw-include-add">Add word</button>
+            </div>
+            <p class="msg error" id="kw-include-msg" role="status" hidden></p>
+          </div>
+          <div class="field">
+            <p class="hint">Offers with these words in the title are blocked.</p>
+            <label for="kw-exclude-input">Words to rule out</label>
+            <ul class="chips" id="kw-exclude-chips"></ul>
+            <div class="chip-add">
+              <input id="kw-exclude-input" type="text" autocomplete="off">
+              <button type="button" class="btn" id="kw-exclude-add">Add word</button>
+            </div>
+            <p class="msg error" id="kw-exclude-msg" role="status" hidden></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Experience</legend>
+          <div class="field">
+            <label for="f-max-years">Most years of experience you accept</label>
+            <input id="f-max-years" type="number" min="0" max="15" step="1">
+            <p class="hint">Leave empty for no limit. Offers that ask for more are blocked.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Where to look</legend>
+          <p class="hint">Each source is an official website or public job list. Switch on the ones you want searched.</p>
+          <ul class="sources" id="sources-list"></ul>
+        </fieldset>
+
+        <div class="actions"><button type="submit" class="btn btn-primary" id="goals-save">Save destination</button></div>
+        <p class="msg error" id="goals-msg" role="status" hidden></p>
+      </form>
+    </section>
+
+    <!-- 3. Search -->
+    <section id="page-find" class="page page-wide" aria-labelledby="h-find" hidden>
+      <header>
+        <h1 id="h-find">Search</h1>
+        <p class="lede">Check the official sources you switched on, score each offer, and keep the good ones.</p>
+      </header>
+
+      <section class="departures" aria-labelledby="dep-title">
+        <h2 id="dep-title">Next deadlines</h2>
+        <ol class="dep-list" id="dep-list"></ol>
+        <p class="dep-empty" id="dep-empty">No deadlines yet. Shortlist an offer that has a deadline to see it here.</p>
+      </section>
+
+      <div class="search-bar">
+        <button type="button" class="btn btn-primary" id="search-now">Search now</button>
+        <div id="search-progress" hidden>
+          <progress id="search-bar" max="100" aria-describedby="search-text"></progress>
+          <p class="hint" id="search-text"></p>
+          <ul class="search-results" id="search-results"></ul>
+        </div>
+      </div>
+      <p class="msg error" id="find-msg" role="status" hidden></p>
+
+      <form class="filters" id="filters" role="search" aria-label="Filter offers">
+        <div class="field">
+          <label for="flt-score">Minimum score</label>
+          <div class="range-row"><input id="flt-score" type="range" min="0" max="100" step="5" value="0"><output for="flt-score" id="flt-score-out">0</output></div>
+        </div>
+        <div class="field">
+          <label for="flt-kind">Kind</label>
+          <select id="flt-kind"></select>
+        </div>
+        <div class="field">
+          <label for="flt-status">Status</label>
+          <select id="flt-status"></select>
+        </div>
+        <div class="field">
+          <label for="flt-text">Search text</label>
+          <input id="flt-text" type="search" autocomplete="off" maxlength="100">
+        </div>
+        <label class="check"><input type="checkbox" id="flt-hide-blocked" checked> Hide blocked</label>
+        <label class="check"><input type="checkbox" id="flt-new"> New in the last 24 hours</label>
+      </form>
+
+      <p class="hint" id="results-count" aria-live="polite"></p>
+
+      <div class="board-wrap" id="board-wrap" hidden>
+        <table class="board">
+          <caption class="visually-hidden">Opportunities, best score first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Score</th>
+              <th scope="col">Opportunity</th>
+              <th scope="col">Destination</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Deadline</th>
+              <th scope="col">Source</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Details</span></th>
+            </tr>
+          </thead>
+          <tbody id="board-body"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="board-empty" hidden><p id="board-empty-text"></p></div>
+    </section>
+
+    <!-- 4. Applications -->
+    <section id="page-applications" class="page" aria-labelledby="h-applications" hidden>
+      <header>
+        <h1 id="h-applications">Applications</h1>
+        <p class="lede">Offers you shortlisted or applied to, with their history.</p>
+      </header>
+      <ul class="figures" id="app-figures"></ul>
+      <div id="app-groups"></div>
+      <div class="empty" id="app-empty" hidden><p>Nothing here yet. Shortlist offers or mark them as applied on the Search page.</p></div>
+      <p class="msg error" id="app-msg" role="status" hidden></p>
+    </section>
+
+    <!-- Schedule -->
+    <section id="page-schedule" class="page" aria-labelledby="h-schedule" hidden>
+      <header>
+        <h1 id="h-schedule">Schedule</h1>
+        <p class="lede">Run the search every day, so new offers are waiting when you open this page.</p>
+      </header>
+      <p class="status-line" id="sched-state"></p>
+      <div class="field schedule-time">
+        <label for="sched-time">Daily run time</label>
+        <input id="sched-time" type="time">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="sched-install">Install daily run</button>
+        <button type="button" class="btn" id="sched-remove">Remove daily run</button>
+      </div>
+      <p class="msg error" id="sched-msg" role="status" hidden></p>
+      <details class="preview">
+        <summary>Show what the daily run will do</summary>
+        <pre id="sched-preview"></pre>
+      </details>
+    </section>
+  </main>
+</div>
+
+<dialog id="draft-dialog" aria-labelledby="draft-title">
+  <div class="dialog-body">
+    <h2 id="draft-title">Prepare application</h2>
+    <p class="hint" id="draft-org"></p>
+    <p id="draft-to"></p>
+    <div class="field">
+      <label for="draft-subject">Subject</label>
+      <div class="copy-row">
+        <input id="draft-subject" type="text" readonly>
+        <button type="button" class="btn" id="copy-subject">Copy subject</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="draft-body">Email text</label>
+      <textarea id="draft-body" rows="12" readonly></textarea>
+      <div class="actions"><button type="button" class="btn" id="copy-body">Copy text</button></div>
+    </div>
+    <p id="draft-attach" class="hint"></p>
+    <ul class="warnings" id="draft-warnings"></ul>
+    <p class="hint">Nothing is sent. Copy the text into your own email or application form, and send it yourself.</p>
+    <div class="actions">
+      <a class="btn" id="draft-apply" rel="noopener noreferrer" target="_blank">Open the official page</a>
+      <button type="button" class="btn btn-primary" id="draft-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

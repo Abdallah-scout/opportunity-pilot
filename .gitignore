@@ -1,5 +1,6 @@
 # Your private data: never commit
 config.yaml
+config.yaml.tmp
 private/
 data/
 output/

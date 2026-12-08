@@ -1,11 +1,15 @@
 """Score an opportunity against the candidate's search and profile, and list the hard blockers.
 
 score(opp, cfg) returns a ScoreResult:
-- score: 0..100, from keyword, kind, location and entry-level points (see the *_POINTS constants).
+- score: 0..100, from keyword, kind, goal, location and entry-level points (see the *_POINTS constants).
+  search.goal ("pfe", "internship", "masters" or "job") adds GOAL_POINTS when the offer's kind is that goal.
+  It never changes which kinds are searched (search.kinds).
 - reasons: short notes that explain the points.
 - blockers: one short sentence per hard reason the offer does not fit: an excluded title word, a passed
   deadline, more experience than search.max_years_experience, nationality-only wording, a required language
-  missing from profile.languages, or a fee to apply. Any blocker caps the score at BLOCKED_CAP.
+  missing from profile.languages, a fee to apply, or a working time that the offer is tagged with but
+  search.employment does not list. Any blocker caps the score at BLOCKED_CAP. An offer with no working-time
+  tag is never blocked for its working time. Grade point average (profile.gpa) is not used.
 
 The rules are table-driven: extend the regex tables near the top of this file. Matching ignores case and
 respects word boundaries. Known limits: language requirements are read per clause, so "knowledge of Chinese
@@ -25,6 +29,9 @@ MAX_SCORE = 100
 
 # Points
 KIND_POINTS = 20
+GOAL_POINTS = 10              # search.goal: the offer's kind is the goal
+GOALS = ("pfe", "internship", "masters", "job")
+EMPLOYMENT_TYPES = ("full-time", "part-time")
 TITLE_KEYWORD_POINTS = 15     # per include-keyword found in the title (strong)
 TITLE_KEYWORD_CAP = 40
 DESC_KEYWORD_POINTS = 4       # per include-keyword found only in the description (weak)
@@ -373,6 +380,42 @@ def _fee_blockers(text: str, has_fee_note: bool) -> list[str]:
     return out
 
 
+def _goal(search: dict) -> str:
+    """search.goal when it is one of GOALS, else "" (no goal boost)."""
+    goal = str(search.get("goal") or "").strip().lower()
+    return goal if goal in GOALS else ""
+
+
+_EMPLOYMENT_KEYS = {"fulltime": "full-time", "parttime": "part-time"}
+
+
+def _employment_wanted(search: dict) -> list[str]:
+    """search.employment as canonical names. [] (the default) means any working time."""
+    raw = search.get("employment") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, (list, tuple)):
+        return []
+    wanted: list[str] = []
+    for value in raw:
+        name = _EMPLOYMENT_KEYS.get(re.sub(r"[\s_-]+", "", str(value or "").lower()), "")
+        if name and name not in wanted:
+            wanted.append(name)
+    return wanted
+
+
+def _employment_blockers(opp: Opportunity, wanted: list[str]) -> list[str]:
+    """Blocks an offer tagged only with the working time the user did not ask for. Nothing is blocked when the
+    user accepts both types or any type, and an offer with no full-time or part-time tag is never blocked."""
+    if len(wanted) != 1:
+        return []
+    tags = {str(t).strip().lower() for t in opp.tags or []}
+    offered = [t for t in EMPLOYMENT_TYPES if t in tags]
+    if not offered or wanted[0] in offered:
+        return []
+    return [f"Offer is {offered[0]}, you asked for {wanted[0]}"]
+
+
 def _blockers(opp: Opportunity, cfg: dict, search: dict, profile: dict, keywords: dict, text: str) -> list[str]:
     out: list[str] = []
     out += _excluded_title_words(opp.title or "", keywords.get("exclude") or [])
@@ -382,6 +425,7 @@ def _blockers(opp: Opportunity, cfg: dict, search: dict, profile: dict, keywords
     out += _language_blockers(text, _profile_languages(profile))
     source_cfg = (cfg.get("sources") or {}).get(opp.source) or {}
     out += _fee_blockers(text, bool(source_cfg.get("fee_note")))
+    out += _employment_blockers(opp, _employment_wanted(search))
     return out
 
 
@@ -410,6 +454,11 @@ def score(opp: Opportunity, cfg: dict) -> ScoreResult:
     if opp.kind and opp.kind in (search.get("kinds") or []):
         points += KIND_POINTS
         reasons.append(f"Kind: {opp.kind}")
+
+    goal = _goal(search)
+    if goal and opp.kind == goal:
+        points += GOAL_POINTS
+        reasons.append(f"Goal: {goal}")
 
     hits = _location_hits(opp, search.get("locations") or [])
     if hits:
