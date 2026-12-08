@@ -1,0 +1,73 @@
+name: search
+
+# Runs the search on GitHub. The config comes from the OPPILOT_CONFIG secret (your own settings, kept secret),
+# or from config.example.yaml if the secret is not set. Nothing is committed back to the repo.
+#
+# Privacy:
+# - Only three report files are uploaded: output/report.html, output/report.md and output/opportunities.csv.
+#   Drafts are never uploaded. This job also forces drafting.auto to false, so no drafts are written here.
+# - Artifacts of a PUBLIC repository can be downloaded by anyone, not only by people you know. So keep the
+#   profile in the OPPILOT_CONFIG secret minimal: a name, the search settings and nothing more. Leave out the
+#   CV path, phone number and anything you would not post publicly. The reports can reflect the profile.
+# - If that matters to you, keep the repository private, so its artifacts stay within your access.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 5 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Write config.yaml
+        env:
+          OPPILOT_CONFIG_SECRET: ${{ secrets.OPPILOT_CONFIG }}
+        run: |
+          if [ -n "$OPPILOT_CONFIG_SECRET" ]; then
+            printf '%s\n' "$OPPILOT_CONFIG_SECRET" > config.yaml
+          else
+            cp config.example.yaml config.yaml
+          fi
+
+      - name: Force drafting off
+        run: |
+          python - <<'PY'
+          import yaml
+          with open("config.yaml", encoding="utf-8") as f:
+              data = yaml.safe_load(f) or {}
+          data["drafting"] = {**(data.get("drafting") or {}), "auto": False}
+          with open("config.yaml", "w", encoding="utf-8") as f:
+              yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
+          PY
+
+      - name: Run the search
+        run: oppilot run
+
+      - name: Upload the reports (never drafts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: oppilot-output
+          path: |
+            output/report.html
+            output/report.md
+            output/opportunities.csv
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,78 @@
+{
+ "courses": [
+  {
+   "id": 8305,
+   "image": "/app/ip/media/cache/resolve/16_9_300px/uploads/images/image/online/6a27bf8de6ee8.jpeg",
+   "copyright": null,
+   "courseName": "Computer Science",
+   "courseNameShort": "Computer Science",
+   "academy": "University of Potsdam",
+   "city": "Potsdam",
+   "languages": [
+    "English"
+   ],
+   "languageLevelGerman": null,
+   "languageLevelEnglish": null,
+   "beginning": "Winter semester, Summer semester",
+   "programmeDuration": "4 semesters",
+   "date": [],
+   "typeCourseDate": "",
+   "costString": null,
+   "tuitionFees": "No tuition fees",
+   "courseType": 2,
+   "isElearning": false,
+   "preparationForDegree": null,
+   "preparationForSubjectGroups": null,
+   "applicationDeadline": "Register by 1 December 2026 + 1 more",
+   "isCompleteOnlinePossible": false,
+   "badgeLabel": "",
+   "financialSupport": null,
+   "structuredResearch": null,
+   "supportInternationalStudents": [
+    "Welcome event | Buddy programme | Tutors | Accompanying programme | Cultural and linguistic preparation | Visa matters"
+   ],
+   "subject": "Medical Informatics",
+   "typeOfElearning": [],
+   "link": "/deutschland/studienangebote/international-programmes/en/detail/8305/",
+   "requestLanguage": "en"
+  },
+  {
+   "id": 9691,
+   "image": null,
+   "copyright": null,
+   "courseName": "Computer Science – Cyber Security (MSc)",
+   "courseNameShort": "Computer Science – Cyber Security (MSc)",
+   "academy": "SRH University",
+   "city": "Berlin",
+   "languages": [
+    "English"
+   ],
+   "languageLevelGerman": null,
+   "languageLevelEnglish": null,
+   "beginning": "Winter semester, Summer semester",
+   "programmeDuration": "3 semesters, 4 semesters",
+   "date": [],
+   "typeCourseDate": "",
+   "costString": null,
+   "tuitionFees": "Tuition varies",
+   "courseType": 2,
+   "isElearning": false,
+   "preparationForDegree": null,
+   "preparationForSubjectGroups": null,
+   "applicationDeadline": "This programme has no deadline.",
+   "isCompleteOnlinePossible": false,
+   "badgeLabel": "",
+   "financialSupport": null,
+   "structuredResearch": null,
+   "supportInternationalStudents": [
+    "Welcome event | Buddy programme | Specialist counselling | Support with registration procedures"
+   ],
+   "subject": "Computer Science",
+   "typeOfElearning": [],
+   "link": "/deutschland/studienangebote/international-programmes/en/detail/9691/",
+   "requestLanguage": "en"
+  }
+ ],
+ "numResults": 10,
+ "filter": {}
+}

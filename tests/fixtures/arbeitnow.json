@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "slug": "senior-specialist-market-planning-berlin-337979",
+      "company_name": "Wolt - English",
+      "title": "Senior Specialist, Market Planning",
+      "description": "<div class=\"content-intro\"><h2><span data-sheets-root=\"1\">About Wolt</span></h2>\n<p><span data-sheets-root=\"1\">At Wolt, we create technology that brings joy, simplicity and earnings to the neighborhoods of the world. In 2014 we started with delivery of restaurant food. Now we're building the delivery of (almost) everything and you'll find us in over 500 cities in 30 countries around the world. In 2022 we joined forces with DoorDash and together we keep on dreaming big and expanding across the globe.<br><br>Working at Wolt isn't always easy, but it's definitely exciting. Here you'll learn more, build more, and ship more than in most other companies. You'll be challenged a lot, but also have a lot of fun on the way. So, if you're a self-starter with drive and entrepreneurial spirit, this could be the ride of your life.</span></p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/wolt-english/senior-specialist-market-planning-berlin-337979",
+      "tags": [],
+      "job_types": [],
+      "location": "Berlin, Germany",
+      "created_at": 1796741127
+    },
+    {
+      "slug": "me-experte-fur-batteriesysteme-gauting-285700",
+      "company_name": "Guldberg GmbH",
+      "title": "ME-Experte für Batteriesysteme (m/w/x)",
+      "description": "<p>Standort / Anforderungen vor Ort: Stockdorf oder Schierling, Deutschland</p><p>Voraussichtlicher Arbeitsbeginn: so bald wie möglich</p><p>Einsatzdauer: 6 Monate</p><p>Sprachkenntnisse: Deutsch C1, Englisch C1</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/guldberg-gmbh/me-experte-fur-batteriesysteme-gauting-285700",
+      "tags": [
+        "Process Engineering"
+      ],
+      "job_types": [
+        "Unbefristeter arbeitsvertrag",
+        "berufserfahren"
+      ],
+      "location": "Gauting",
+      "created_at": 1796740263
+    },
+    {
+      "slug": "werkstudentin-business-development-berlin-423127",
+      "company_name": "Earthbound GmbH",
+      "title": "Werkstudent*in Business Development (m/w/d)",
+      "description": "<h2>Über uns</h2><p>Die Bauindustrie steht vor einem grundlegenden Wandel. Wir bei earthbound wollen diesen aktiv mitgestalten. Aus Europas größtem Abfallstrom, Baustellenaushub, entwickeln wir hochwertige, zirkuläre Baustoffe für ein Bauen in planetaren Grenzen. Dass unser Ansatz funktioniert, haben wir bereits gezeigt. Jetzt geht es darum, daraus eine neue industrielle Realität zu schaffen.</p><h2>Deine Rolle</h2><p>Du möchtest nicht nur verstehen, wie ein Unternehmen aufgebaut wird, sondern selbst daran mitwirken? Du interessierst dich für Unternehmertum, strategische Fragestellungen und die Herausforderung, aus einer innovativen Technologie ein erfolgreiches Unternehmen zu machen? Dann bist du bei uns richtig.</p><p>Im Bereich Business Development unterstützt du die strategische und operative Weiterentwicklung von earthbound. Du erhältst unmittelbare Einblicke in unternehmerische Entscheidungen, bringst eigene Ideen ein und übernimmst Verantwortung für eigene Projekte.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/earthbound-gmbh/werkstudentin-business-development-berlin-423127",
+      "tags": [
+        "Business Development"
+      ],
+      "job_types": [
+        "Werkstudent",
+        "working student",
+        "hilfstätigkeit / student"
+      ],
+      "location": "Berlin",
+      "created_at": 1796740262
+    }
+  ],
+  "links": {
+    "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "last": null,
+    "prev": null,
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "path": "https://www.arbeitnow.com/api/job-board-api",
+    "per_page": 300,
+    "to": 300
+  }
+}

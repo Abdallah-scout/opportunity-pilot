@@ -1,0 +1,18 @@
+# Your private data: never commit
+config.yaml
+private/
+data/
+output/
+*.pdf
+*.docx
+credentials*.json
+token*.json
+.env
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/

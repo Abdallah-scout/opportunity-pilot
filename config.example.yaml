@@ -1,0 +1,325 @@
+# =====================================================================================
+#  OPPORTUNITY PILOT: YOUR SETTINGS
+# =====================================================================================
+#
+#  This is a template. `oppilot init` copies it to a file called config.yaml.
+#  Edit config.yaml (not this file) with any plain text editor: Notepad, TextEdit, gedit...
+#
+#  Rules for editing:
+#  - A line that starts with # is a comment. The computer ignores it. Read it, then change the
+#    value on the line below it.
+#  - Keep the spaces at the start of each line exactly as they are. Each level of indentation
+#    is two spaces. Do not use tabs.
+#  - Put text in double quotes, for example  name: "Jane Doe"  and keep the quotes.
+#  - A list has one item per line, each starting with "- " (dash and a space).
+#  - An empty value is written as two quotes, for example  nationality: ""
+#  - Save the file, then run:  oppilot doctor   to check your settings.
+#
+#  Privacy: config.yaml, the private/ folder and the data/ folder stay on your computer.
+#  Git ignores them, so they are not uploaded when you share the project.
+#
+# =====================================================================================
+
+
+# -------------------------------------------------------------------------------------
+# 1. YOUR PROFILE
+#    oppilot uses this to rank offers and to write application drafts.
+#    Only write what is true. Everything here is a placeholder: replace it with your own details.
+# -------------------------------------------------------------------------------------
+profile:
+  # Your full name, as you want it to appear in emails.
+  name: "Jane Doe"
+
+  # The email address that employers should reply to.
+  email: "jane@example.com"
+
+  # Your phone number, starting with the + sign and your country code. Replace the placeholder.
+  phone: "+000 00 000 000"
+
+  # The school or university you study at.
+  school: "Example University"
+
+  # Your degree or programme, for example "MSc Computer Science".
+  degree: "MSc Computer Science"
+
+  # The month you graduate, written as YEAR-MONTH.
+  graduation: "2028-06"
+
+  # Your nationality. Leave it as "" if you prefer. oppilot only uses it to spot offers that
+  # ask for a specific nationality, which it then marks as blocked.
+  nationality: ""
+
+  # The languages you speak, with your level: A1, A2, B1, B2, C1, C2 or Native.
+  # One per line, in this form:  Language: Level
+  languages:
+    English: "C1"
+    French: "B2"
+
+  # Your skills: the tools, languages and methods you really use. oppilot looks for these
+  # words in each offer. Only list what you can actually do.
+  skills:
+    - "Python"
+    - "SQL"
+    - "Docker"
+    - "Git"
+    - "Machine learning"
+
+  # A short paragraph about you in your own words (two or three sentences).
+  # It can appear in drafts, so keep it true.
+  summary: "Final-year student who enjoys turning messy data into clear, useful tools."
+
+  # When you can start working, for example "from February 2027".
+  availability: "from 2028-01"
+
+  # Optional links. Write "" if you do not have one.
+  github: ""
+  linkedin: ""
+
+  # The path to your CV, as a PDF file. The path is counted from the folder that holds
+  # config.yaml. Put the file there and name it cv.pdf. It is never uploaded anywhere.
+  cv_path: "private/cv.pdf"
+
+
+# -------------------------------------------------------------------------------------
+# 2. WHAT YOU ARE LOOKING FOR
+# -------------------------------------------------------------------------------------
+search:
+  # The kinds of offer you want. An offer of one of these kinds gets extra points.
+  #   pfe          end-of-studies project (PFE, capstone project)
+  #   internship   internship or placement
+  #   graduate     graduate programme or job for new graduates
+  #   job          any other job
+  #   masters      master's programme
+  #   phd          PhD or doctoral position
+  #   scholarship  funded fellowship or scholarship
+  kinds:
+    - "pfe"
+    - "internship"
+    - "graduate"
+    - "job"
+    - "masters"
+    - "phd"
+    - "scholarship"
+
+  keywords:
+    # Words that describe the work you want. An offer that mentions one gets points.
+    # A word in the job title gets more points than a word only in the description.
+    include:
+      - "software"
+      - "developer"
+      - "engineer"
+      - "AI"
+      - "machine learning"
+      - "data"
+      - "cyber"
+      - "security"
+      - "cloud"
+      - "devops"
+
+    # Words that rule an offer out when they appear in its title. These are usually
+    # seniority words, because you are looking for a first position.
+    exclude:
+      - "senior"
+      - "lead"
+      - "principal"
+      - "staff"
+      - "head of"
+      - "director"
+      - "manager"
+
+  # Places you would accept. An offer in one of these places gets extra points.
+  # "Remote" matches offers that can be done from home.
+  locations:
+    - "Tunisia"
+    - "France"
+    - "Germany"
+    - "United Arab Emirates"
+    - "Qatar"
+    - "Bahrain"
+    - "Saudi Arabia"
+    - "Remote"
+
+  # The most years of work experience you accept in an offer. An offer that asks for more
+  # is blocked: it moves to the "Blocked offers" section of the report.
+  # 1 means: only offers for people with about a year of experience or less.
+  max_years_experience: 1
+
+  # The lowest score (0 to 100) that counts as a good match. Note: oppilot does not read this
+  # line yet. To filter the list by score, use:  oppilot list --min-score 40
+  min_score: 40
+
+
+# -------------------------------------------------------------------------------------
+# 3. WHERE TO LOOK (the sources)
+#    Each source is one official website or public job list. "enabled: true" means oppilot
+#    checks it when you run a search. Set it to false to skip a source.
+#    The other lines under a source are its settings. The values shown are the defaults.
+# -------------------------------------------------------------------------------------
+sources:
+  # AIESEC: international internships and volunteer programmes (a fee may apply after acceptance).
+  aiesec:
+    enabled: true
+    # Which AIESEC programmes to read: global-talent (internships), global-volunteer, global-teacher.
+    programmes:
+      - "global-talent"
+    # Specific AIESEC opportunities you want, read in addition to the public list. Write the
+    # number, or the link to the opportunity page. Example:
+    #   - "1341957"
+    #   - "https://aiesec.org/opportunity/global-talent/1341957"
+    opportunity_ids: []
+    # Offers in the public list are kept only if their title, background or skills contain one
+    # of these words. The opportunities you listed above are always kept.
+    keywords:
+      - "software"
+      - "developer"
+      - "data"
+      - "ai"
+      - "it"
+      - "cyber"
+    # The most AIESEC offers read in one run.
+    max_items: 200
+    # A reminder shown with each AIESEC offer. Keep it.
+    fee_note: "AIESEC charges a programme fee only after you are accepted; check the amount with your local AIESEC office."
+
+  # Arbeitnow: job board, mostly Germany and Europe. max_pages is how many pages of jobs to read.
+  arbeitnow:
+    enabled: true
+    max_pages: 3
+
+  # Company job boards. Each entry is one company's public job list. Add more companies below
+  # the list if you like. "slug" is the name that appears in the company's job board address.
+  # ats is the job board system the company uses: greenhouse, ashby or workable.
+  ats:
+    enabled: true
+    boards:
+      # Greenhouse boards
+      - company: "Careem"
+        ats: "greenhouse"
+        slug: "careem"
+      - company: "Tamara"
+        ats: "greenhouse"
+        slug: "tamara"
+      - company: "Cloudflare"
+        ats: "greenhouse"
+        slug: "cloudflare"
+      - company: "Figma"
+        ats: "greenhouse"
+        slug: "figma"
+      # Ashby boards
+      - company: "Ziina"
+        ats: "ashby"
+        slug: "ziina"
+      - company: "Thndr"
+        ats: "ashby"
+        slug: "thndr"
+      - company: "Linear"
+        ats: "ashby"
+        slug: "linear"
+      # Workable boards
+      - company: "Foodics"
+        ats: "workable"
+        slug: "foodics"
+      - company: "Salla"
+        ats: "workable"
+        slug: "salla"
+      - company: "Lucidya"
+        ats: "workable"
+        slug: "lucidya"
+
+  # DAAD: master's programmes in Germany. Each keyword is searched on its own.
+  daad:
+    enabled: true
+    keywords:
+      - "computer science"
+      - "artificial intelligence"
+      - "data science"
+      - "cyber"
+    # The most programmes read in one run.
+    max_items: 200
+
+  # EURAXESS: PhD and research jobs in Europe (the first page of the public search only).
+  euraxess:
+    enabled: true
+    # The most offers read in one run.
+    max_items: 50
+
+  # UN Careers: United Nations jobs. "INT" means internships. Other codes: CON (consultants),
+  # PD (professional), FS (field service), GS (general service), NPO (national officers).
+  un_careers:
+    enabled: true
+    categories:
+      - "INT"
+    # Empty list = no keyword filter for UN offers.
+    keywords: []
+    # How many pages of UN offers to read.
+    max_pages: 5
+
+
+# -------------------------------------------------------------------------------------
+# 4. APPLICATION DRAFTS (the emails oppilot writes for you to review)
+#    oppilot never sends an email. It only writes draft text for you to read and send yourself.
+# -------------------------------------------------------------------------------------
+drafting:
+  # template: built-in wording, no AI needed. This is the simplest choice.
+  # ollama: a free AI model on your own computer. Install Ollama first (see the README).
+  method: "template"
+
+  # The language of the draft: "en" for English, "fr" for French.
+  language: "en"
+
+  # Only if you write your own template: the path to its file. Empty = the built-in template.
+  template: ""
+
+  # Used only when method is ollama. The address of Ollama on this computer, and the model name.
+  # Remove the leading # to use them.
+  # ollama_url: "http://localhost:11434"
+  # ollama_model: "llama3.1:8b"
+
+  # true: dashes in drafts are replaced with colons, which keeps the wording plain.
+  no_dashes: true
+
+  # The length limit for a draft, in words.
+  max_words: 220
+
+  # Write drafts automatically after each run. Keep false: you decide when to draft.
+  auto: false
+
+  # Only offers with at least this score get a draft.
+  min_score: 70
+
+  # The most drafts written in one go.
+  top: 10
+
+
+# -------------------------------------------------------------------------------------
+# 5. GMAIL DRAFTS (optional, off)
+#    When enabled, oppilot can place drafts in your Gmail Drafts folder. It never sends them.
+#    Setup steps are in docs/GMAIL.md.
+# -------------------------------------------------------------------------------------
+gmail:
+  enabled: false
+
+  # The Gmail access files. They belong in the private folder and must never be shared.
+  credentials_file: "private/credentials.json"
+  token_file: "private/token.json"
+
+
+# -------------------------------------------------------------------------------------
+# 6. DAILY RUN
+# -------------------------------------------------------------------------------------
+schedule:
+  # The time of the daily search, on a 24-hour clock (HH:MM). It is used when you run:
+  #   oppilot schedule install
+  time: "08:00"
+
+
+# -------------------------------------------------------------------------------------
+# 7. POLITENESS TOWARDS THE WEBSITES
+#    Change these only if you know why.
+# -------------------------------------------------------------------------------------
+http:
+  # Seconds to wait between two requests to the same website. Keep it at 1.0 or more.
+  delay: 1.0
+
+  # Seconds to wait for a website before giving up on it.
+  timeout: 25

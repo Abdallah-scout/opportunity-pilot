@@ -1,0 +1,138 @@
+{
+  "status": 1,
+  "message": "Success.",
+  "data": {
+    "list": [
+      {
+        "_id": "6b1792d9dca68d56013424d3",
+        "jobId": 288900,
+        "language": "EN",
+        "categoryCode": "INT",
+        "jobTitle": "Political Affairs Intern",
+        "postingTitle": "Political Affairs Intern",
+        "jobCodeTitle": "",
+        "jobDescription": "<div class='jobPostingDetail'>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Work Location</div><div class='jobPostingItemContent'>Kathmandu, Nepal</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Expected duration</div><div class='jobPostingItemContent'>January 2027 – June 2027 (six months)</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Duties and Responsibilities</div>",
+        "jobFamilyCode": "POL",
+        "jobLevel": "I-1",
+        "dutyStation": [
+          {
+            "code": "2970",
+            "description": "KATHMANDU",
+            "_id": "6b17e737d3b8d9e9251755b3"
+          }
+        ],
+        "recruitmentType": "V",
+        "startDate": "2026-12-08T05:00:00.000Z",
+        "endDate": "2026-12-15T04:59:59.000Z",
+        "jf": {
+          "Code": "POL",
+          "Name": "Political Affairs"
+        },
+        "jc": {
+          "code": "INT",
+          "name": "Affiliate Personnel – Internships"
+        },
+        "jl": {
+          "code": "1101",
+          "name": "I-1"
+        },
+        "recrttype": {
+          "code": "N",
+          "name": "Intern"
+        },
+        "dept": {
+          "code": "39723972",
+          "name": "Office for Disarmament Affairs"
+        },
+        "totalCount": 78
+      },
+      {
+        "_id": "6b16415cdca68d90583b7214",
+        "jobId": 289691,
+        "language": "EN",
+        "categoryCode": "INT",
+        "jobTitle": "Administrative Intern",
+        "postingTitle": "Administrative Intern",
+        "jobCodeTitle": "",
+        "jobDescription": "<div class='jobPostingDetail'>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Work Location</div><div class='jobPostingItemContent'>Beijing, China</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Expected duration</div><div class='jobPostingItemContent'>18 Jan - 17 Jul 2027 6 months (5 days/week) Regular Working Hours:  09:00-17:00 HRS  Internship is unpaid.</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Duties and Responsibilities</div>",
+        "jobFamilyCode": "ADM",
+        "jobLevel": "I-1",
+        "dutyStation": [
+          {
+            "code": "0860",
+            "description": "BEIJING",
+            "_id": "6b17e7403457d42146675be5"
+          }
+        ],
+        "recruitmentType": "V",
+        "startDate": "2026-12-07T05:00:00.000Z",
+        "endDate": "2026-12-23T04:59:59.000Z",
+        "jf": {
+          "Code": "ADM",
+          "Name": "Administration"
+        },
+        "jc": {
+          "code": "INT",
+          "name": "Affiliate Personnel – Internships"
+        },
+        "jl": {
+          "code": "1101",
+          "name": "I-1"
+        },
+        "recrttype": {
+          "code": "N",
+          "name": "Intern"
+        },
+        "dept": {
+          "code": "88888891",
+          "name": "Resident Coordinator System"
+        },
+        "totalCount": 78
+      },
+      {
+        "_id": "6b173e81dca68dbafb7685fa",
+        "jobId": 289969,
+        "language": "EN",
+        "categoryCode": "INT",
+        "jobTitle": "Intern - Common Administrative Platform",
+        "postingTitle": "Intern - Common Administrative Platform",
+        "jobCodeTitle": "",
+        "jobDescription": "<div class='jobPostingDetail'>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Work Location</div><div class='jobPostingItemContent'>In-person</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Expected duration</div><div class='jobPostingItemContent'>3 to 6 months</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Duties and Responsibilities</div>",
+        "jobFamilyCode": "HRE",
+        "jobLevel": "I-1",
+        "dutyStation": [
+          {
+            "code": "4560",
+            "description": "NEW YORK",
+            "_id": "6b17e7493457d421466761f8"
+          }
+        ],
+        "recruitmentType": "V",
+        "startDate": "2026-12-07T05:00:00.000Z",
+        "endDate": "2026-12-22T04:59:59.000Z",
+        "jf": {
+          "Code": "HRE",
+          "Name": "Human Resources"
+        },
+        "jc": {
+          "code": "INT",
+          "name": "Affiliate Personnel – Internships"
+        },
+        "jl": {
+          "code": "1101",
+          "name": "I-1"
+        },
+        "recrttype": {
+          "code": "N",
+          "name": "Intern"
+        },
+        "dept": {
+          "code": "18581858",
+          "name": "Executive Office of the Secretary-General"
+        },
+        "totalCount": 78
+      }
+    ],
+    "count": 78
+  }
+}

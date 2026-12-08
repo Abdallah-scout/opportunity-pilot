@@ -1,0 +1,115 @@
+{
+ "courses": [
+  {
+   "id": 8922,
+   "image": "/app/ip/media/cache/resolve/16_9_300px/uploads/images/image/online/69e87e0cae17f.png",
+   "copyright": null,
+   "courseName": "AI Engineering of Autonomous Systems",
+   "courseNameShort": "AI Engineering of Autonomous Systems",
+   "academy": "Technische Hochschule Ingolstadt",
+   "city": "Ingolstadt",
+   "languages": [
+    "English"
+   ],
+   "languageLevelGerman": null,
+   "languageLevelEnglish": null,
+   "beginning": "Winter semester, Summer semester",
+   "programmeDuration": "3 semesters",
+   "date": [],
+   "typeCourseDate": "",
+   "costString": null,
+   "tuitionFees": "Tuition varies",
+   "courseType": 2,
+   "isElearning": false,
+   "preparationForDegree": null,
+   "preparationForSubjectGroups": null,
+   "applicationDeadline": "Register by 15 January 2027 + 1 more",
+   "isCompleteOnlinePossible": false,
+   "badgeLabel": "",
+   "financialSupport": null,
+   "structuredResearch": null,
+   "supportInternationalStudents": [
+    "Welcome event | Accompanying programme | Cultural and linguistic preparation | Support with registration procedures"
+   ],
+   "subject": "Systems Engineering",
+   "typeOfElearning": [],
+   "link": "/deutschland/studienangebote/international-programmes/en/detail/8922/",
+   "requestLanguage": "en"
+  },
+  {
+   "id": 11263,
+   "image": null,
+   "copyright": null,
+   "courseName": "AI and Digital Technology in Learning and Instruction",
+   "courseNameShort": "AI and Digital Technology in Learning and Instruction",
+   "academy": "Goethe University Frankfurt",
+   "city": "Frankfurt am Main",
+   "languages": [
+    "German",
+    "English"
+   ],
+   "languageLevelGerman": null,
+   "languageLevelEnglish": null,
+   "beginning": "Winter semester",
+   "programmeDuration": "4 semesters",
+   "date": [],
+   "typeCourseDate": "",
+   "costString": null,
+   "tuitionFees": "No tuition fees",
+   "courseType": 2,
+   "isElearning": false,
+   "preparationForDegree": null,
+   "preparationForSubjectGroups": null,
+   "applicationDeadline": "<p>The application deadline for the winter semester 2027/28 will be published at the beginning of January 2027 on this <a href=\"https://www.uni-frankfurt.de/de/studium/studiengaenge/ai-and-digital-technology-in-learning-and-instruction-master\">website</a>.</p>",
+   "isCompleteOnlinePossible": false,
+   "badgeLabel": "",
+   "financialSupport": null,
+   "structuredResearch": null,
+   "supportInternationalStudents": [
+    "Welcome event"
+   ],
+   "subject": "Psychology",
+   "typeOfElearning": [],
+   "link": "/deutschland/studienangebote/international-programmes/en/detail/11263/",
+   "requestLanguage": "en"
+  },
+  {
+   "id": 9894,
+   "image": null,
+   "copyright": null,
+   "courseName": "AI & Robotics (MSc)",
+   "courseNameShort": "AI & Robotics (MSc)",
+   "academy": "University of Technology Nuremberg",
+   "city": "Nürnberg",
+   "languages": [
+    "English"
+   ],
+   "languageLevelGerman": null,
+   "languageLevelEnglish": null,
+   "beginning": "Winter semester",
+   "programmeDuration": "4 semesters",
+   "date": [],
+   "typeCourseDate": "",
+   "costString": null,
+   "tuitionFees": "No tuition fees",
+   "courseType": 2,
+   "isElearning": false,
+   "preparationForDegree": null,
+   "preparationForSubjectGroups": null,
+   "applicationDeadline": "Register by 31 May 2027",
+   "isCompleteOnlinePossible": false,
+   "badgeLabel": "",
+   "financialSupport": null,
+   "structuredResearch": null,
+   "supportInternationalStudents": [
+    "Welcome event | Buddy programme | Accompanying programme | Cultural and linguistic preparation | Visa matters | Help with finding accommodation | Support with registration procedures"
+   ],
+   "subject": "Software Engineering",
+   "typeOfElearning": [],
+   "link": "/deutschland/studienangebote/international-programmes/en/detail/9894/",
+   "requestLanguage": "en"
+  }
+ ],
+ "numResults": 120,
+ "filter": {}
+}
