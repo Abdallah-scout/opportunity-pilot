@@ -143,4 +143,4 @@ python scripts/privacy_check.py
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+GNU AGPL-3.0-or-later. See [LICENSE](LICENSE). You may use, study and share it freely; if you modify it and distribute it or run it as a service, you must publish your source under the same license. For a commercial license, contact the author.

@@ -7,7 +7,7 @@ name = "opportunity-pilot"
 version = "0.1.0"
 description = "Find internships, capstone (PFE) projects, graduate jobs and master's programmes from official sources, rank them against your profile, and prepare application drafts. Runs locally, no AI subscription needed."
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "AGPL-3.0-or-later"}
 requires-python = ">=3.10"
 dependencies = ["requests>=2.28", "pyyaml>=6", "beautifulsoup4>=4.11"]
 
