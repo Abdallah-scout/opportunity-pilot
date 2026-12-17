@@ -78,10 +78,10 @@ macOS and Linux:
 cd ~/Documents
 ```
 
-Then download the project. Replace `OWNER` with the account the project is published under:
+Then download the project:
 
 ```
-git clone https://github.com/OWNER/opportunity-pilot.git
+git clone https://github.com/Abdallah-scout/opportunity-pilot.git
 cd opportunity-pilot
 ```
 
