@@ -20,7 +20,7 @@ Full instructions, including how to install Python and Git on Windows, are in [d
 ### Linux or macOS
 
 ```
-git clone https://github.com/OWNER/opportunity-pilot.git
+git clone https://github.com/Abdallah-scout/opportunity-pilot.git
 cd opportunity-pilot
 python3 -m venv .venv
 source .venv/bin/activate
@@ -45,7 +45,7 @@ oppilot schedule install --time 08:00
 In Command Prompt (or PowerShell):
 
 ```
-git clone https://github.com/OWNER/opportunity-pilot.git
+git clone https://github.com/Abdallah-scout/opportunity-pilot.git
 cd opportunity-pilot
 py -m venv .venv
 .venv\Scripts\activate
